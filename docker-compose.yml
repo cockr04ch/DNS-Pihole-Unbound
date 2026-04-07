@@ -1,0 +1,40 @@
+version: '3'
+
+services:
+  pihole:
+    container_name: pihole
+    image: pihole/pihole:latest
+    ports:
+      # - "53:53/tcp"
+      # - "53:53/udp"
+      # - "80:80/tcp"
+      - "127.0.0.1:53:53/tcp"
+      - "127.0.0.1:53:53/udp"
+      - "127.0.0.1:80:80/tcp"
+    environment:
+      TZ: 'America/Caracas'
+      WEBPASSWORD: 'tu_contraseña_aqui'
+      # Pi-hole le preguntará a la IP interna del contenedor Unbound
+      PIHOLE_DNS_: '172.20.0.3#53'
+      DNSMASQ_LISTENING: 'all'
+      volumes:
+      - './etc-pihole:/etc/pihole'
+      - './etc-dnsmasq.d:/etc/dnsmasq.d'
+    networks:
+      dns_net:
+        ipv4_address: 172.20.0.2
+    restart: unless-stopped
+
+  unbound:
+    container_name: unbound
+    image: mvance/unbound:latest
+    networks:
+      dns_net:
+        ipv4_address: 172.20.0.3
+    restart: unless-stopped
+
+networks:
+  dns_net:
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
